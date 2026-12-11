@@ -1,0 +1,86 @@
+  [% IF unit.report_open %]
+    <span class="waste-service-descriptor">
+      A [% unit.service_name FILTER lower %] collection has been reported as missed
+      [% IF unit.report_open.report %] – <a href="[% unit.report_open.report.url %]" class="waste-service-link">check status</a>[% END %]
+    </span>
+  [% ELSIF unit.report_locked_out %]
+    <span class="waste-service-descriptor">
+      [%~ IF unit.report_locked_out.join(', ').match('NO ACCESS - street') %]
+        There is no need to report this as there was no access to your property,
+        [%~ IF unit.service_name == 'Black Bin' OR unit.service_name == 'Refuse' %]
+          excess waste will be taken on your next scheduled collection, up to 3 black bags,
+        [%~ ELSIF unit.service_name == 'Green Bin' OR unit.service_name == 'Recycling Bin' %]
+          excess waste will be taken on your next scheduled collection, up to 3 clear bags,
+        [%~ ELSIF unit.service_name == 'Brown Bin' %]
+          unfortunately no excess can be taken on your next scheduled collection,
+        [%~ ELSE %]
+          excess waste may be taken on your next scheduled collection,
+        [%~ END %]
+        we apologise for any inconvenience.
+      [%~ ELSIF unit.report_locked_out.join(', ').match('ON DAY PRE 5PM') %]
+        [%~ IF c.user.from_body OR c.user.is_superuser %]
+          <form method="post" action="[% c.uri_for_action('waste/report', [ property.id ]) %]" style="display: inline">
+            <input type="hidden" name="token" value="[% csrf_token %]">
+            <input type="hidden" name="service-[% unit.service_id %]" value="1">
+            <input type="submit" value="Click here to raise re-collection request." class="fake-link waste-service-link">
+          </form>
+        [% ELSE %]
+          You can report a missed bin collection online after 5pm on your collection day.
+          You have until 4pm the next working day after your scheduled collection to let us know.
+          Please leave the bin out for collection.
+        [% END %]
+      [%~ ELSE %]
+      <p>
+      <strong>We were unable to collect your bin on your last scheduled collection date.</strong>
+      [%~ IF c.user.from_body OR c.user.is_superuser %]
+        ([% unit.report_locked_out.join(', ') %])
+      [%~ END %]
+      </p>
+      <p>
+        <strong>Our crews record bins as <em>not collected</em> for one or more of the following reasons:</strong>
+        <ul>
+          <li>Overweight – The bin was too heavy for safe lifting.</li>
+          <li>Contaminated – The bin contained items that should not be placed in that bin.</li>
+          <li>Not presented – The bin was not out when the crew arrived.</li>
+          <li>No access – The crew could not safely reach your property due to an obstruction, such as parked cars, road works, or other barriers preventing vehicle access.</li>
+        </ul>
+      </p>
+      <p>
+        <strong>Bins recorded for any of these reasons will not be collected untill your next scheduled collection day.</strong>
+        <strong>Please ensure that:</strong>
+        <ul>
+          <li>Any incorrect items are removed.</li>
+          <li>Overweight bins are made lighter.</li>
+          <li>Your bin is placed out by 6:45am on your next collection day.</li>
+          <li>The bin lid is fully closed.</li>
+        </ul>
+      </p>
+      <p>
+        <strong>For more information about what you can and can’t put into your bins, please visit <a href="https://www.peterborough.gov.uk/bins-waste-and-recycling">Waste and Recycling | Peterborough City Council</a></strong>.
+      </p>
+      <p>
+        <strong><a href="https://www.peterborough.gov.uk/bins-waste-and-recycling/waste-policy-and-operations">Waste policy and operations | Peterborough City Council</a></strong>
+      </p>
+      <p>
+        <strong>To find out which reason applies to your bin, please email <a href="mailto:ask&#64;peterborough.gov.uk?subject=[% property.address %] - missed bin">ask&#64;peterborough.gov.uk</a>, including your address in the subject line.</strong>
+        <strong>If your enquiry is urgent, please call 01733 74 74 74 Monday to Friday 09:00am to 5:00pm.</strong>
+      </p>
+      [%~ END ~%]
+    </span>
+  [% ELSIF unit.report_allowed %]
+    <form method="post" action="[% c.uri_for_action('waste/report', [ property.id ]) %]">
+      <input type="hidden" name="token" value="[% csrf_token %]">
+      <input type="hidden" name="service-[% unit.service_id %]" value="1">
+      [% IF c.cobrand.call_hook('bulky_enabled') %]
+        <input class="btn btn--primary govuk-!-margin-bottom-2" type="submit" aria-label="Report a [% unit.service_name FILTER lower %] collection as missed" value="Report a missed collection" class="waste-service-descriptor waste-service-link">
+      [% ELSE %]
+        <input type="submit" value="Report a [% unit.service_name FILTER lower %] collection as missed" class="waste-service-descriptor waste-service-link">
+      [% END %]
+    </form>
+  [% ELSIF NOT no_default %]
+    [% IF unit.next AND unit.next.date.ymd == date.format(date.now, "%Y-%m-%d") %]
+      <span class="waste-service-descriptor">The crew have not recorded your street as complete and may still be planning to attend. You will not be able to report a missed bin at this time.</span>
+    [% ELSE %]
+      <span class="waste-service-descriptor"><strong>Please note that missed bin collections can only be reported until 4pm the next working day after your scheduled collection. As this period has passed you are unable to now make a report. Please do not use any other form to attempt to make a report as this will be cancelled.</strong></span>
+    [% END %]
+  [% END %]

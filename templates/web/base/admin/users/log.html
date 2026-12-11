@@ -1,0 +1,17 @@
+[% INCLUDE 'admin/header.html' title=loc('Timeline') _ ', ' _ user.name %]
+
+<style>
+.timeline ul {
+    margin-bottom: 0;
+}
+.timeline dd {
+    margin-bottom: 0;
+}
+</style>
+
+[%- date = '' %]
+[% FOREACH moment IN time.keys.sort.reverse %]
+    [% PROCESS 'admin/users/_log_moment.html' %]
+[% END %]
+
+[% INCLUDE 'admin/footer.html' %]

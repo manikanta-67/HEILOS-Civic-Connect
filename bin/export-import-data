@@ -1,0 +1,43 @@
+#!/usr/bin/env perl
+
+use v5.14;
+use warnings;
+# avoid wide character warnings
+no warnings 'utf8';
+
+BEGIN {
+    use File::Basename qw(dirname);
+    use File::Spec;
+    my $d = dirname(File::Spec->rel2abs($0));
+    require "$d/../setenv.pl";
+}
+
+use Getopt::Long::Descriptive;
+use FixMyStreet::Script::ExportImport;
+
+my ($opt, $usage) = describe_options(
+    '%c',
+    [ 'name=s', "Name of body" ],
+    [ 'import=s', "File to import" ],
+    [ 'commit', "Actually commit changes to the database" ],
+    [ 'update-templates', "Update existing templates (default is to skip)" ],
+    [ 'update-contacts', "Update existing contacts (default is to skip)" ],
+    [ 'categories=s', "pipe-separated list of categories to export contacts for and filter templates by" ],
+    [ 'all-categories', "Use instead of --categories to export all contacts & templates" ],
+    [ 'help', "print usage message and exit", { shortcircuit => 1 } ],
+);
+print($usage->text), exit if $opt->help;
+$usage->die unless $opt->name;
+die "Please specify a file to import\n" if $opt->import && (! -e $opt->import || -d $opt->import);
+
+my $process = FixMyStreet::Script::ExportImport->new({
+    body => $opt->name,
+    commit => $opt->commit,
+});
+
+if ($opt->import) {
+    $process->import_json($opt->import, $opt->update_templates, $opt->update_contacts);
+} else {
+    my @categories = split(/\|/, ($opt->{categories} || ''));
+    print $process->export_json(\@categories, $opt->all_categories);
+}

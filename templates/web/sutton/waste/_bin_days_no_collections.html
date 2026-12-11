@@ -1,0 +1,42 @@
+[% IF waste_features.garden_disabled %]
+
+  [% IF waste_features.no_service_residential_address_types.grep(property.type_id).size %]
+    <h3 class="govuk-heading-m waste-service-name">Oh no! Something has gone wrong.</h3>
+    <p>
+        We are unable to find a waste collection schedule for this property. This may be because the property is a new build and has not completed the registration process correctly.
+    </p>
+    <p>
+        Please be aware that we do not provide collections to some property types such as commercial businesses, places of worship and schools.
+    </p>
+    <p>
+        If you believe that your address is eligible for waste and recycling services, please call our customer services team on
+        [% IF c.cobrand.moniker == 'sutton' %]
+        020 8770 5000
+        [% ELSIF c.cobrand.moniker == 'kingston' %]
+        020 8547 5002
+        [% END %]
+        (Monday to Friday from 9:00-17:00) and we'll look to put this right.
+    </p>
+  [% ELSE %]
+    <h3 class="govuk-heading-m waste-service-name">No schedule found for this property.</h3>
+    <p>
+        Please be aware that we do not provide collections to some property types such as commercial businesses, places of worship and schools.
+    </p>
+    <p>
+        You will need to contact your service provider directly to resolve any issues you may have.
+    </p>
+  [% END %]
+
+[% ELSE %]
+
+
+[% SET show_garden_subscribe = NOT pending_subscription AND NOT waste_features.garden_new_disabled AND NOT c.cobrand.garden_current_subscription %]
+[% IF show_garden_subscribe %]
+<h3 class="govuk-heading-m waste-service-name">Garden waste collection service</h3>
+<ul>
+    <li><a href="[% c.uri_for_action('waste/garden/subscribe', [ property.id ]) %]">Subscribe to [% c.cobrand.garden_service_name %]</a></li>
+</ul>
+[% END %]
+
+[% END %]
+

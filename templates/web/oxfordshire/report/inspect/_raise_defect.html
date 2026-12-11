@@ -1,0 +1,216 @@
+[% IF permissions.report_instruct %]
+
+[% IF problem.get_extra_metadata('inspected') AND NOT errors %]
+
+<dl>
+
+[%
+SET fields = [
+    [ 'defect_item_category', 'Defect category' ],
+    [ 'defect_item_type', 'Defect type' ],
+    [ 'defect_item_detail', 'Defect detail' ],
+    [ 'defect_location_description', 'Location description' ],
+    [ 'defect_traffic_management_agreed', 'Traffic management required?' ],
+    [ 'traffic_information', 'Traffic management required?' ], # Old name
+    [ 'defect_initials', 'Initials' ],
+    [ 'defect_length', 'Length (mm)' ],
+    [ 'defect_width', 'Width (mm)' ],
+    [ 'defect_depth', 'Depth (mm)' ],
+    [ 'defect_type_of_repair', 'Type of repair' ],
+    [ 'defect_marked_in', 'Marked in' ],
+    [ 'defect_speed_of_road', 'Speed of road' ],
+    [ 'defect_type_of_road', 'Type of road' ],
+];
+
+FOR f IN fields;
+  IF problem.get_extra_metadata(f.0);
+    '<dt>' _ f.1 _ '</dt>';
+    '<dd>' _ problem.get_extra_metadata(f.0) _ '</dd>';
+  END;
+END;
+
+%]
+    <dt>Hazards</dt>
+    <dd>
+        [% 'Overhead cables. ' IF problem.get_extra_metadata('defect_hazards_overhead_cables') %]
+        [% 'Blind bends. ' IF problem.get_extra_metadata('defect_hazards_blind_bends') %]
+        [% 'Junctions. ' IF problem.get_extra_metadata('defect_hazards_junctions') %]
+        [% 'Schools. ' IF problem.get_extra_metadata('defect_hazards_schools') %]
+        [% 'Bus routes. ' IF problem.get_extra_metadata('defect_hazards_bus_routes') %]
+        [% 'Traffic signals. ' IF problem.get_extra_metadata('defect_hazards_traffic_signals') %]
+        [% 'Parked vehicles. ' IF problem.get_extra_metadata('defect_hazards_parked_vehicles') %]
+        [% 'Roundabout. ' IF problem.get_extra_metadata('defect_hazards_roundabout') %]
+        [% 'Overhanging trees. ' IF problem.get_extra_metadata('defect_hazards_overhanging_trees') %]
+    </dd>
+
+</dl>
+
+[% ELSE %]
+
+<div id="js-inspect-action-scheduled" class="[% "hidden" UNLESS problem.state == 'action scheduled' %]">
+
+  <p>[% loc('Do you want to automatically raise a defect?') %]</p>
+  <p class="segmented-control segmented-control--radio">
+      <input type="radio" name="raise_defect" id="raise_defect_yes" value="1" data-show=".js-inspect-defect-yes">
+      <label class="btn" for="raise_defect_yes">[% loc('Yes') %]</label>
+      <input type="radio" name="raise_defect" id="raise_defect_no" value="0" data-hide=".js-inspect-defect-yes">
+      <label class="btn" for="raise_defect_no">[% loc('No') %]</label>
+  </p>
+
+    <div class="js-inspect-defect-yes hidden-js">
+
+        <p>Please fill in the below:</p>
+
+        <label for="defect_item_category">Defect category</label>
+        <select id="defect_item_category" name="defect_item_category" class="form-control" required>
+            <option value="">-- Pick a category --</option>
+            <option data-show=".defect-minor-carriageway-options"
+                data-hide=".defect-non-minor-carriageway-options">
+                Minor Carriageway
+            </option>
+            <option data-show=".defect-minor-carriageway-options"
+                data-hide=".defect-non-minor-carriageway-options">
+                Footway/ Cycleway
+            </option>
+            <option data-show=".defect-kerb-options"
+                data-hide=".defect-non-kerb-options">
+                Kerbing
+            </option>
+            <option data-show=".defect-drainage-options"
+                data-hide=".defect-non-drainage-options">
+                Drainage
+            </option>
+        </select>
+
+        <label for="defect_item_type">Defect type</label>
+        <select id="defect_item_type" name="defect_item_type" class="form-control" required>
+            <option value="">-- Pick a type --</option>
+            <optgroup class="defect-pothole-options defect-non-fill-options defect-non-cluster-options defect-minor-carriageway-options defect-non-kerb-options defect-non-drainage-options" label="Minor Carriageway/ Footway/ Cycleway">
+                <option>Pothole (Permanent)</option>
+            </optgroup>
+            <optgroup class="defect-kerb-options defect-non-fill-options defect-non-minor-carriageway-options defect-non-drainage-options" label="Kerbing">
+                <option>Damaged</option>
+                <option>Loose</option>
+                <option>Misaligned Single Units or Uneven Run of Units</option>
+                <option>Missing</option>
+            </optgroup>
+            <optgroup class="defect-drainage-options defect-non-kerb-options defect-non-minor-carriageway-options" label="Drainage">
+                <option>Blockage</option>
+            </optgroup>
+        </select>
+
+        <label for="defect_item_detail">Defect detail</label>
+        <select id="defect_item_detail" name="defect_item_detail" class="form-control" required>
+            <option value="">-- Pick a detail --</option>
+            <optgroup class="defect-pothole-options defect-minor-carriageway-options defect-non-cluster-options defect-non-fill-options defect-non-kerb-options defect-non-drainage-options"
+                data-show="defect-pothole-options" data-hide="defect-non-pothole-options"
+                label="Pothole (Permanent)">
+                <option>0-0.5m&sup2;</option>
+                <option>0.5-1m&sup2;</option>
+                <option>1-2m&sup2;</option>
+                <option>2-3m&sup2;</option>
+                <option>3-4m&sup2;</option>
+                <option>4-5m&sup2;</option>
+            </optgroup>
+            <optgroup class="defect-kerb-options defect-non-minor-carriageway-options defect-non-drainage-options" label="Kerbing">
+                <option>1 kerb unit or I liner length</option>
+                <option>Greater than 1 kerb unit or I liner length</option>
+            </optgroup>
+            <optgroup class="defect-drainage-options defect-non-kerb-options defect-non-minor-carriageway-options" label="Drainage">
+                <option>Blockage raised as a defect</option>
+            </optgroup>
+        </select>
+
+        <label for="defect_traffic_management_agreed">[% loc('Traffic management required?') %]</label>
+        [% tma = problem.get_extra_metadata('defect_traffic_management_agreed') %]
+        <select id="defect_traffic_management_agreed" name="defect_traffic_management_agreed" class="form-control">
+            <option value="">&nbsp;</option>
+            [% FOREACH option IN ['Give and Take', 'Stop and Go Boards', 'Temporary Traffic Signals Two-way'] %]
+                <option value='[% option %]'[% ' selected' IF tma == option OR (NOT tma AND option == 'Give and Take') %]>[% option %]</option>
+            [% END %]
+        </select>
+
+        <label for="defect_location_description">Location description</label>
+        <textarea rows="2" id="defect_location_description" name="defect_location_description" class="form-control"></textarea>
+
+        <label for="defect_initials">Initials</label>
+        <input type="text" id="defect_initials" name="defect_initials" class="form-control" maxlength="5">
+
+        <label for="defect_length">Length (mm)</label>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" id="defect_length" name="defect_length" class="form-control digits">
+
+        <label for="defect_width">Width (mm)</label>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" id="defect_width" name="defect_width" class="form-control digits">
+
+        <label for="defect_depth">Depth (mm)</label>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" id="defect_depth" name="defect_depth" class="form-control digits">
+
+        <label for="defect_type_of_repair">Type of repair</label>
+        [% type_of_repair = problem.get_extra_metadata('defect_type_of_repair') %]
+        <select id="defect_type_of_repair" name="defect_type_of_repair" class="form-control" required>
+            [% FOREACH option IN ['Permanent', 'Temporary'] %]
+                <option value='[% option %]'[% ' selected' IF type_of_repair == option %]>[% option %]</option>
+            [% END %]
+        </select>
+
+        <label for="defect_marked_in">Marked in</label>
+        [% marked_in = problem.get_extra_metadata('defect_marked_in') %]
+        <select id="defect_marked_in" name="defect_marked_in" class="form-control" required>
+            [% FOREACH option IN ['White', 'Yellow', 'None'] %]
+                <option value='[% option %]'[% ' selected' IF marked_in == option %]>[% option %]</option>
+            [% END %]
+        </select>
+
+        <fieldset>
+        <legend>Hazards</legend>
+        <input type="checkbox" id="defect_hazards_overhead_cables" name="defect_hazards_overhead_cables" value="1"[% ' checked' IF problem.get_extra_metadata('defect_hazards_overhead_cables') %]>
+        <label for="defect_hazards_overhead_cables">Overhead cables</label>
+        <br>
+        <input type="checkbox" id="defect_hazards_blind_bends" name="defect_hazards_blind_bends" value="1"[% ' checked' IF problem.get_extra_metadata('defect_hazards_blind_bends') %]>
+        <label for="defect_hazards_blind_bends">Blind bends</label>
+        <br>
+        <input type="checkbox" id="defect_hazards_junctions" name="defect_hazards_junctions" value="1"[% ' checked' IF problem.get_extra_metadata('defect_hazards_junctions') %]>
+        <label for="defect_hazards_junctions">Junctions</label>
+        <br>
+        <input type="checkbox" id="defect_hazards_schools" name="defect_hazards_schools" value="1"[% ' checked' IF problem.get_extra_metadata('defect_hazards_schools') %]>
+        <label for="defect_hazards_schools">Schools</label>
+        <br>
+        <input type="checkbox" id="defect_hazards_bus_routes" name="defect_hazards_bus_routes" value="1"[% ' checked' IF problem.get_extra_metadata('defect_hazards_bus_routes') %]>
+        <label for="defect_hazards_bus_routes">Bus routes</label>
+        <br>
+        <input type="checkbox" id="defect_hazards_traffic_signals" name="defect_hazards_traffic_signals" value="1"[% ' checked' IF problem.get_extra_metadata('defect_hazards_traffic_signals') %]>
+        <label for="defect_hazards_traffic_signals">Permanent traffic signals</label>
+        <br>
+        <input type="checkbox" id="defect_hazards_parked_vehicles" name="defect_hazards_parked_vehicles" value="1"[% ' checked' IF problem.get_extra_metadata('defect_hazards_parked_vehicles') %]>
+        <label for="defect_hazards_parked_vehicles">Parked vehicles</label>
+        <br>
+        <input type="checkbox" id="defect_hazards_roundabout" name="defect_hazards_roundabout" value="1"[% ' checked' IF problem.get_extra_metadata('defect_hazards_roundabout') %]>
+        <label for="defect_hazards_roundabout">Roundabout</label>
+        <br>
+        <input type="checkbox" id="defect_hazards_overhanging_trees" name="defect_hazards_overhanging_trees" value="1"[% ' checked' IF problem.get_extra_metadata('defect_hazards_overhanging_trees') %]>
+        <label for="defect_hazards_overhanging_trees">Overhanging trees</label>
+        </fieldset>
+
+        <label for="defect_speed_of_road">Speed of road</label>
+        [% speed_of_road = problem.get_extra_metadata('defect_speed_of_road') %]
+        <select id="defect_speed_of_road" name="defect_speed_of_road" class="form-control" required>
+            [% FOREACH option IN ['20mph', '30mph', 'N/A'] %]
+                <option value='[% option %]'[% ' selected' IF speed_of_road == option OR (NOT speed_of_road AND option == '30mph') %]>[% option %]</option>
+            [% END %]
+        </select>
+
+        <label for="defect_type_of_road">Type of road</label>
+        [% type_of_road = problem.get_extra_metadata('defect_type_of_road') %]
+        <select id="defect_type_of_road" name="defect_type_of_road" class="form-control" required>
+            [% FOREACH option IN ['Residential', 'Single track', 'Single carriageway'] %]
+                <option value='[% option %]'[% ' selected' IF type_of_road == option %]>[% option %]</option>
+            [% END %]
+        </select>
+
+    </div>
+
+</div>
+
+[% END %]
+
+[% END %]

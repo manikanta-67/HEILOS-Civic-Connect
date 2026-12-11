@@ -1,0 +1,37 @@
+[% USE date(format = c.cobrand.bin_day_format) %]
+[% SET pboro_staff_request = ( NOT waste_features.request_disabled ) AND c.user_exists AND (c.user.is_superuser OR (c.user.from_body AND c.user.from_body.name == "Peterborough City Council")) %]
+
+[% UNLESS waste_features.report_disabled %]
+  [% PROCESS 'waste/_service_missed.html' %]
+[% END %]
+
+[% UNLESS waste_features.problem_disabled OR (open_service_requests.422 AND unit.service_id == 6533) %]
+  <form method="post" action="[% c.uri_for_action('waste/problem', [ property.id ]) %]">
+    <input type="hidden" name="token" value="[% csrf_token %]">
+    [% IF c.cobrand.call_hook('bulky_enabled') %]
+      <input class="btn btn--primary govuk-!-margin-bottom-2" type="submit" aria-label="Report a problem with a [% unit.service_name FILTER lower %]" value="Report a problem" class="waste-service-descriptor waste-service-link">
+    [% ELSE %]
+      <input type="submit" value="Report a problem with a [% unit.service_name FILTER lower %]" class="waste-service-descriptor waste-service-link">
+    [% END %]
+  </form>
+[% END %]
+
+[% IF pboro_staff_request %]
+  [% IF unit.requests_open.size %]
+    <span class="waste-service-descriptor">
+      A new [% unit.service_name FILTER lower %] request has been made
+    </span>
+  [% ELSIF unit.request_allowed %]
+    [% any_request_allowed = 1 %]
+    <form method="post" action="[% c.uri_for_action('waste/request', [ property.id ]) %]">
+      <input type="hidden" name="token" value="[% csrf_token %]">
+      <input type="hidden" name="container-[% unit.request_containers.0 %]" value="1">
+      <input type="hidden" name="skip_bags" value="1">
+      [% IF c.cobrand.call_hook('bulky_enabled') %]
+        <input class="btn btn--primary govuk-!-margin-bottom-2" type="submit" aria-label="Request a new [% unit.service_name FILTER lower %]" value="Request a new bin" class="waste-service-descriptor waste-service-link">
+      [% ELSE %]
+        <input type="submit" value="Request a new [% unit.service_name FILTER lower %]" class="waste-service-descriptor waste-service-link">
+      [% END %]
+    </form>
+  [% END %]
+[% END %]

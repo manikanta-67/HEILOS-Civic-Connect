@@ -1,0 +1,43 @@
+[% IF property.garden_signup_eligible %]
+  <div class="waste-service-grid">
+    <div class="waste-service-grid--service-name">
+      <h3 class="govuk-heading-m waste-service-name">
+        Brown Wheelie Bin
+      </h3>
+    </div>
+    <div class="waste-service-grid--service-image">
+      <img src="/i/waste-containers/bexley/garden-waste-brown-bin.png" alt="Brown wheelie bin" class="waste-service-image">
+    </div>
+    <div class="waste-service-grid--service-description">
+      <div class="waste-services-launch-panel" id="panel-GA-240">
+        <p><strong>Status:</strong> You do not have a Garden waste collection.
+        </p>
+        <p>
+          If you're a keen gardener, we can take away your garden waste. We'll
+          deliver a bin you can use, and empty it every two weeks.
+        </p>
+        <a class="btn btn--primary" href="[% c.uri_for_action('waste/garden/subscribe', [ property.id ]) %]">Sign up for a garden waste collection</a>
+      </div>
+    </div>
+  </div>
+[% ELSIF property.garden_api_error %]
+  <div class="waste-service-grid">
+    <div class="waste-service-grid--service-name">
+      <h3 class="govuk-heading-m waste-service-name">
+        Brown Wheelie Bin
+      </h3>
+    </div>
+    <div class="waste-service-grid--service-image">
+      <img src="/i/waste-containers/bexley/garden-waste-brown-bin.png" alt="Brown wheelie bin" class="waste-service-image">
+    </div>
+    <div class="waste-service-grid--service-description">
+      <div class="waste-services-launch-panel" id="panel-GA-240">
+        <p><strong>Status:</strong> We're currently unable to check your garden waste subscription status.
+        </p>
+        <p>
+          Please try again later. If the problem persists, contact us directly.
+        </p>
+      </div>
+    </div>
+  </div>
+[% END %]

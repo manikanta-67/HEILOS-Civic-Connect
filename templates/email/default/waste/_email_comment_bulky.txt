@@ -1,0 +1,14 @@
+[% PROCESS 'waste/_bulky_data.html' ~%]
+
+[% email_summary %]
+
+[% TRY %][% INCLUDE 'waste/_email_comment_bulky_extra.txt' %][% CATCH file %][% END %]
+
+[% email_sanitize_text(row, private_email ? "item_private_email_text" : undef) -%]
+
+Collection date: [% collection_date %]
+
+Items for collection:
+[% INCLUDE 'waste/_bulky_list.txt' %]
+
+[% INCLUDE '_council_reference.txt' problem=report %]

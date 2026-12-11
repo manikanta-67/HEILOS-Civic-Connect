@@ -1,0 +1,39 @@
+[%
+IF NOT ajax_loading;
+    SET bodyclass = 'waste';
+    IF c.cobrand.bulky_enabled OR c.cobrand.small_items_enabled;
+      SET bodyclass = 'waste govuk bulky';
+    END;
+    extra_js = [
+        version('/vendor/accessible-autocomplete.min.js'),
+        version('/js/waste.js')
+    ];
+    SET external_new_tab = '';
+    IF c.cobrand.moniker == 'bexley';
+      # Bexley want external links to open in new tab
+      SET external_new_tab = 'target="_blank"';
+      extra_js.push(version('/cobrands/bexley/waste.js'));
+    ELSIF c.cobrand.moniker == 'peterborough';
+      extra_js.push(version('/cobrands/peterborough/waste.js'));
+    END;
+    INCLUDE header.html;
+ELSE
+%]
+<script nonce="[% csp_nonce %]">
+    document.title = '[% tprintf("%s :: ", title) IF title %][% tprintf("%s :: ", property.address) IF property %][% site_name %]';
+</script>
+[%
+END;
+~%]
+
+[% site_message = c.cobrand.site_message('waste') %]
+[% IF site_message %]
+<div class="site-message">
+  [% site_message | html_para_conditional %]
+</div>
+[% END %]
+[% IF site_message_upcoming_downtime %]
+<div class="site-message">
+  [% site_message_upcoming_downtime | html_para %]
+</div>
+[% END %]

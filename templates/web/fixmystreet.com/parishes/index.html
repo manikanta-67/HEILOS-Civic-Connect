@@ -1,0 +1,38 @@
+[% SET bodyclass = 'formflow govuk parish-page';
+   SET title = form.title;
+   SET extra_js = version('/vendor/accessible-autocomplete.min.js');
+%]
+
+[% INCLUDE header.html %]
+
+[% PROCESS 'govuk/fields.html' %]
+[% PROCESS errors %]
+
+[% IF form.current_page.name != 'categories' %]
+    [% PROCESS title %]
+[% END %]
+
+[% IF form.intro_template %][% PROCESS "parishes/${form.intro_template}" %][% END %]
+
+[% IF form.current_page.name != 'categories' %]
+<form method="post" enctype="multipart/form-data">
+  [% PROCESS form %]
+</form>
+[% END %]
+
+[% IF form.current_page.name != 'intro' AND form.current_page.name != 'categories' %]
+<button id='form-back' class="hidden-nojs govuk-button govuk-button--secondary">Back</button>
+[% END %]
+
+<script nonce="[% csp_nonce %]">
+(function(){
+    var back = document.getElementById('form-back');
+    back && back.addEventListener('click', function(e) {
+        history.back();
+    });
+
+    [% form.render_repeatable_js | safe %]
+})();
+</script>
+
+[% INCLUDE footer.html %]

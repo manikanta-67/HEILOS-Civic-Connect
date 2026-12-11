@@ -1,0 +1,65 @@
+[% PROCESS 'waste/_services_header.html' %]
+[% PROCESS 'waste/_service_missed.html' %]
+
+[% IF unit.requests_open.size %]
+  <span class="waste-service-descriptor">
+    [% IF cobrand.moniker != 'sutton' AND cobrand.moniker != 'kingston' %]
+    A [% unit.service_name FILTER lower %] container request has been made
+    [% ELSE %]
+       [% SET request = unit.requests_open.values.0; %]
+        A [% unit.service_name FILTER lower %] container request was made on [% date.format(request.date, '%A, %-d %B') %].
+        [% IF cobrand.moniker == 'sutton' %]
+        We aim to deliver the container within [% cobrand.wasteworks_config.request_timeframe %] (Monday to Friday).
+        [% ELSIF cobrand.moniker == 'kingston' %]
+        We expect to deliver your container on or before [% date.format(request.expected_date, '%A, %-d %B') %].
+        [% END %]
+
+        [% IF request.report AND c.cobrand.waste_show_cancel_request(request.report) %]
+            <br>
+            You can
+            <a href="[% c.uri_for_action('waste/cancel_request', [ property.id, request.report.id ]) %]" class="waste-service-link">cancel your container order</a>
+            if you would like.[% IF request.report.waste_has_payment %] A refund will not be issued.[% END %]
+        [% END %]
+    [% END %]
+  </span>
+
+  [% IF c.cobrand.moniker == 'merton' %]
+        [% IF NOT (property_time_banded AND unit.service_id == 1068) %]
+            <a href="[% c.uri_for_action('waste/enquiry', [ property.id ]) %]?category=Failure+to+deliver&amp;service_id=[% unit.service_id %]" class="waste-service-link waste-service-descriptor">Report a failure to deliver a [% unit.service_name FILTER lower %] container</a>
+        [% END %]
+    [% END %]
+
+[% ELSIF unit.request_allowed %]
+  [% any_request_allowed = 1 %]
+  [% PROCESS 'waste/_services_request.html' %]
+[% ELSIF unit.garden_waste AND NOT waste_features.garden_modify_disabled AND NOT unit.garden_due AND c.cobrand.waste_show_garden_modify(unit) %]
+  [% PROCESS 'waste/_services_garden_modify.html' %]
+[% END %]
+
+[% IF c.cobrand.moniker == 'merton' %]
+    [% IF property_time_banded AND unit.service_id == 1068 %]
+    <span class="waste-service-descriptor">
+        You need to buy your own black sacks from a supermarket or other shop. If you have some blue general rubbish bags with a Merton Council logo, you can continue to use these until they run out, but we no longer provide new ones.
+    </span>
+    [% END %]
+    [% IF is_staff %]
+      [% IF unit.additional_open %]
+        <span class="waste-service-descriptor">
+            An additional collection request has been made
+        </span>
+      [% ELSE %]
+        <a href="[% c.uri_for_action('waste/report', [ property.id ]) %]?additional=1&amp;service-[% unit.service_id %]=1" class="waste-service-link waste-service-descriptor waste-service-staff">Request an additional [% unit.service_name FILTER lower %] collection</a>
+      [% END %]
+    [% END %]
+    [% IF unit.report_allowed %]
+        [% IF c.cobrand.moniker == 'merton' %]
+        <a href="[% c.uri_for_action('waste/enquiry', [ property.id ]) %]?template=problem&amp;service_id=[% unit.service_id %]" class="waste-service-link waste-service-descriptor">Report a spillage or other problem with a [% unit.service_name FILTER lower %] collection</a>
+        [% ELSE %]
+        <a href="[% c.uri_for_action('waste/enquiry', [ property.id ]) %]?template=problem&amp;service_id=[% unit.service_id %]" class="waste-service-link waste-service-descriptor">Report a problem with a [% unit.service_name FILTER lower %] collection</a>
+        [% END %]
+    [% END %]
+[% END %]
+
+[% IF unit.garden_waste %]
+  [% PROCESS 'waste/_services_garden_current.html' %]
+[% END %]

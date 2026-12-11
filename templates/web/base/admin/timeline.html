@@ -1,0 +1,8 @@
+[% INCLUDE 'admin/header.html' title=loc('Timeline') %]
+
+[%- date = '' %]
+[% FOREACH moment IN time.keys.sort.reverse %]
+    [% PROCESS 'admin/timeline/_log_moment.html' %]
+[% END %]
+
+[% INCLUDE 'admin/footer.html' %]

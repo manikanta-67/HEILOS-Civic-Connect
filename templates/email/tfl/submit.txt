@@ -1,0 +1,62 @@
+[%
+IF report.cobrand_data == 'licence';
+    SET subject = 'New ' _ report.category _ ' application received';
+ELSIF report.cobrand_data == 'switchout';
+    SET first_date = report.get_extra_metadata('switch_out_date_1');
+    first_date = first_date.day _ '/' _ first_date.month _ '/' _ first_date.year;
+    SET site_id = report.get_extra_metadata('asset_site_id');
+    SET subject = 'Switch out application - ' _ site_id _ ' ' _ first_date;
+ELSE;
+    IF report.get_extra_field_value('safety_critical') == 'yes';
+        SET subject = 'Dangerous ' _ report.category _ ' Report: ' _ report.title;
+    ELSE;
+        SET subject = 'Problem Report: ' _ report.title;
+    END;
+END
+~%]
+Subject: [% subject %]
+
+[% multiple %]A user of
+[% site_name %] has submitted the following report
+of a local problem that they believe might require your attention.
+
+[% IF report.get_extra_field_value('safety_critical') == 'yes' %]This report is marked as safety critical.[% END %]
+
+[% fuzzy %], or to provide an update on the problem,
+please visit the following link:
+
+    [% url %]
+
+[% has_photo %]----------
+
+Report reference: FMS[% report.id %]
+
+Category: [% report.category %]
+
+[% IF report.get_extra_field_value('stop_code') %]Stop number: [% report.get_extra_field_value('stop_code') %]
+[% END %]
+[% IF report.get_extra_field_value('site') %]Signal site number: [% report.get_extra_field_value('site') %]
+[% END %]
+[% IF report.category == "Abandoned Santander Cycle" %]Bike number: [% report.get_extra_field_value('Question') %]
+[% END %]
+
+[% FOR field IN report.get_extra_fields %][% IF field.value AND field.name != 'stop_code' AND field.name != 'site' AND field.name != 'Question' AND field.name != 'safety_critical' %]
+[% field.description OR field.name %]: [% field.value %]
+
+[% END %][% END %]
+
+Subject: [% report.title %]
+
+Details: [% report.detail %]
+
+Easting/Northing
+[%- " (IE)" IF coordsyst == "I" -%]
+: [% easting %]/[% northing %]
+
+Latitude: [% report.latitude %]
+
+Longitude: [% report.longitude %]
+
+View OpenStreetMap of this location: [% osm_url %]
+
+[% closest_address %]----------

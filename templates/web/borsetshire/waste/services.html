@@ -1,0 +1,19 @@
+[% PROCESS 'waste/_service_missed.html' %]
+
+  <a href="[% c.uri_for_action('waste/enquiry', [ property.id ]) %]?template=problem&amp;service_id=[% unit.service_id %]" class="waste-service-link waste-service-launch-arrow waste-service-descriptor">Report a problem with a [% unit.service_name FILTER lower %] collection</a>
+[% IF unit.requests_open.size %]
+  <span class="waste-service-descriptor">
+    A new [% unit.service_name FILTER lower %] container request has been made
+    [% FOR req IN unit.requests_open.values %]
+        [% IF req.report %] – <a href="[% req.report.url %]" class="waste-service-link">check status</a>[% END %]
+    [% END %]
+  </span>
+[% ELSIF unit.request_allowed %]
+  [% any_request_allowed = 1 %]
+  <form method="post" action="[% c.uri_for_action('waste/request', [ property.id ]) %]" class="waste-service-launch-form waste-service-launch-arrow">
+    <input type="hidden" name="token" value="[% csrf_token %]">
+    <input type="hidden" name="container-[% unit.request_containers.0 %]" value="1">
+    <input type="submit" value="Request a new [% unit.service_name FILTER lower %] container" class="waste-service-descriptor waste-service-link">
+  </form>
+[% END %]
+  <a href="#" class="waste-service-link waste-service-launch-arrow waste-service-descriptor">Get free email/text reminders before each collection</a>

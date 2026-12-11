@@ -1,0 +1,57 @@
+[%
+
+PROCESS 'waste/_bulky_data.html';
+
+email_columns = 2;
+
+PROCESS '_email_settings.html';
+INCLUDE '_email_top.html';
+
+property_id_uri = report.waste_property_id | uri;
+cancel_url = cobrand.base_url _ '/waste/' _ property_id_uri _ '/' _ bulky_cancel_url _ '/' _ report.id;
+%]
+
+<th style="[% td_style %][% primary_column_style %]" id="primary_column">
+  [% start_padded_box | safe %]
+
+  <p style="[% p_style %]">Dear [% report.name %],</p>
+
+  <p style="[% p_style %]">[% email_summary %]</p>
+
+  <p style="[% p_style %]">
+    [% SET prefix = report.category == 'Small items collection' ? 'small items are' : 'bulky waste is' %]
+    [% IF days == 3 %]
+    Your [% prefix %] due to be collected
+    <strong>in 3 days</strong> on [% collection_date %].
+    [% ELSIF days == 1 %]
+    Your [% prefix %] due to be collected
+    <strong>tomorrow</strong> on [% collection_date %].
+    [% END %]
+  </p>
+
+  [% IF report.category == 'Small items collection' %]
+  <p style="[% p_style %]">
+    Items to be collected:
+    [% INCLUDE 'waste/_bulky_list.html' %]
+  </p>
+  [% END %]
+
+  [% INCLUDE 'waste/_bulky_extra_text.html' %]
+
+  <p style="[% p_style %]">
+    [% INCLUDE 'waste/signature.html' %]
+  </p>
+
+  <p style="[% p_style %]">
+    <a href="[% cancel_url %]">Cancel this booking</a>.
+  </p>
+
+  [% end_padded_box | safe %]
+</th>
+
+[% WRAPPER '_email_sidebar.html' object = report %]
+    <h2 style="[% h2_style %]">[% report.title | html %]</h2>
+    [% report.detail | html_para_email(secondary_p_style) %]
+[% END %]
+
+[% INCLUDE '_email_bottom.html' %]

@@ -1,0 +1,187 @@
+[%
+
+email_columns = 2;
+
+PROCESS '_email_settings.html';
+INCLUDE '_email_top.html';
+
+%]
+
+<th style="[% td_style %][% primary_column_style %]" id="primary_column">
+  [% start_padded_box | safe %]
+
+  [% IF report.category == 'Request new container' %]
+    [% IF cobrand.moniker == 'kingston' %]
+      <h1 style="[% h1_style %]">Your bin request has been&nbsp;logged</h1>
+    [% ELSE %]
+      <h1 style="[% h1_style %]">Your request has been&nbsp;logged</h1>
+    [% END %]
+  [% ELSIF report.category == 'General Enquiry' %]
+    <h1 style="[% h1_style %]">Thank you for your&nbsp;enquiry</h1>
+  [% ELSE %]
+    <h1 style="[% h1_style %]">Your report has been&nbsp;logged</h1>
+  [% END %]
+
+  [% IF cobrand.moniker == 'sutton' %]
+  <p style="[% p_style %]">Thank you for contacting Sutton Council.</p>
+  [% END %]
+
+[% INCLUDE '_council_reference.html' problem=report %]
+
+[% IF cobrand.moniker == 'bromley' %]
+
+[%# Nothing here at present %]
+
+[% ELSIF (cobrand.moniker == 'sutton' OR cobrand.moniker == 'kingston') AND report.category == 'Bin not returned' %]
+    <p style="[% p_style %]">
+    If you are on assisted collections and have told us the bin has still not been returned, our crew will be back to return it.
+    </p>
+    <p style="[% p_style %]">
+    If you are not on assisted collections, we cannot return to collect your bin, but your report will be recorded and used to improve our service.
+    </p>
+    <p style="[% p_style %]">
+    We appreciate your feedback and are committed to using it to improve our customer service.
+    </p>
+[% ELSIF (cobrand.moniker == 'sutton' OR cobrand.moniker == 'kingston') AND report.category == 'Failure to Deliver Bags/Containers' %]
+    <p style="[% p_style %]">
+    You have reported that your container was not delivered.
+    We are investigating and aim to deliver the container by
+    [% cobrand.container_escalation_target_date(report) %]
+    </p>
+[% ELSIF (cobrand.moniker == 'sutton' OR cobrand.moniker == 'kingston') AND (report.category == 'Report missed collection' OR report.category == 'Report missed assisted collection') %]
+    [% # can't just concatenate on to end of shorter version as you end up double encoding & %]
+    [% IF report.get_extra_field_value('Original_Event_ID');
+        escalate_url = cobrand.base_url _ '/waste/' _ report.waste_property_id _ '/enquiry?template=problem&service_id=' _ report.get_extra_field_value('service_id') _ '&original_booking_event=' _ report.get_extra_field_value('Original_Event_ID');
+      ELSE;
+        escalate_url = cobrand.base_url _ '/waste/' _ report.waste_property_id _ '/enquiry?template=problem&service_id=' _ report.get_extra_field_value('service_id');
+      END; %]
+    <p style="[% p_style %]">Our crew will return by the end of [% cobrand.missed_target_date(report) %] to collect your bin. If it has not been collected by that time, you can <a href="[% escalate_url %]">escalate the missed collection online</a>.</p>
+[% ELSIF (cobrand.moniker == 'sutton' OR cobrand.moniker == 'kingston') AND report.category == 'Escalate missed collection report' %]
+    <p style="[% p_style %]">
+      Your missed collection escalation has been logged. Our crew will be back to collect your bin within 2 working days.
+    </p>
+
+[% ELSIF cobrand.moniker == 'sutton' %]
+    [% IF report.category == 'Request new container' %]
+        <p style="[% p_style %]">
+          [% IF report.title.match('Garden') %]
+            Please allow up to 10 working days for this order to be processed.
+          [% ELSE %]
+            Due to the current high demand, please allow up to
+            [% cobrand.wasteworks_config.request_timeframe %]
+            for this order to be processed. We thank you for your patience and
+            understanding in advance.
+          [% END %]
+        </p>
+        <p style="[% p_style %]">If you have requested a bin, box or caddy to be collected as part of the request:</p>
+        <ul [% ul_attrs | safe %]>
+            <li>Please keep any bin, box or caddy accessible in your front garden or driveway, ready to be exchanged.</li>
+            <li>It must be visible from the public highway, so delivery drivers can see it.</li>
+            <li>We will not be able to exchange a bin, box or caddy if the old bin is not available, and you may not receive your replacement.</li>
+        </ul>
+        [% cancel_url = cobrand.base_url _ '/waste/' _ report.waste_property_id _ '/request/cancel/' _ report.id; %]
+        <p style="[% p_style %]">
+        You can
+        <a href="[% cancel_url %]">cancel your request</a>
+        if you would like.[% IF report.waste_has_payment %] A refund will not be issued.[% END %]
+    [% ELSIF report.category == 'Waste spillage' %]
+      <p style="[% p_style %]">
+        We apologise for any inconvenience caused and appreciate your feedback.  We're committed to using it to improve our customer service.
+      </p>
+      <p style="[% p_style %]">
+        The issue has been logged and a clean up has been organised for within the next 24 hours.
+      </p>
+    [% ELSIF report.category == 'Missed collection dispute' %]
+      <p style="[% p_style %]">
+        We apologise for any inconvenience this may have caused and appreciate your feedback. We're committed to using it to improve our customer service.
+      </p>
+      <p style="[% p_style %]">
+        We will investigate and aim to respond in the next five working days.
+      </p>
+    [% ELSIF report.category == 'Dispute container delivery' %]
+      <p style="[% p_style %]">
+        We will investigate what happened with your container delivery, and if we find that it was not delivered we will arrange a new delivery.
+      </p>
+    [% END %]
+
+[% ELSIF cobrand.moniker == 'kingston'%]
+  [% IF report.category == 'Request new container' %]
+    <p style="[% p_style %]">
+      <b>On delivery day</b><br>
+      You do not need to be home for our crew to deliver the bin.
+    </p>
+    <p style="[% p_style %]">
+      <b>Collecting your old bin</b>
+      If you&apos;ve requested a collection of your old bin, we'll schedule a specific date for our crew
+      to remove it. We aim for this to be the same day as we deliver your new bin, but it could be a different day.
+    </p>
+    <p style="[% p_style %]">
+    We aim to deliver your new container within 20 working days. If you haven't received your container in that time, you can <a href="[% cobrand.base_url _ '/waste/' _ report.waste_property_id _ '/enquiry?template=problem&service_id=' _ report.get_extra_field_value('service_id') %]">report a problem</a>.
+    </p>
+  [% ELSIF report.category == 'Waste spillage' OR report.category == 'Report out-of-time spillage' %]
+    <p style="[% p_style %]">
+      We apologise for any inconvenience caused and appreciate your feedback.  We're committed to using it to improve our customer service.
+    </p>
+    <p style="[% p_style %]">
+      Our crews cannot return to clean the spillage, but if you feel the area needs prompt attention from one of our street cleansing teams you can report a <a href="https://www.kingston.gov.uk/environmental-health-and-public-issues/report-street-cleaning-problems">street cleaning issue</a>.
+    </p>
+  [% END %]
+
+[% ELSIF cobrand.moniker == 'merton' AND report.category == 'Waste spillage' %]
+  <p style="[% p_style %]">
+  Your report about the problem with your bin collection has been made to the council.
+  The crew will be asked to return to clear the spillage within the next working day.
+  </p>
+[% ELSIF cobrand.moniker == 'merton' AND (report.category == 'Lid not closed' OR report.category == 'Bin not returned') %]
+  <p style="[% p_style %]">
+  Your report about the problem with your bin collection has been made to the council.
+  The crew will be advised. Please let us know if it happens again.
+  </p>
+[% ELSIF cobrand.moniker == 'merton' AND report.category == 'General Enquiry' %]
+  <p style="[% p_style %]">
+    This has been passed to the relevant team for their attention.
+    An officer will respond to you within 5 working days.
+  </p>
+
+[% ELSE %]
+
+    [% IF report.category == 'Report missed collection' OR report.category == 'Report missed assisted collection' %]
+      [% IF cobrand.moniker == 'brent' %]
+        <p style="[% p_style %]">We will arrange another collection as soon as possible over the next two days. Please note that collections may also be attempted on a public holiday/weekend.</p>
+      [% ELSIF cobrand.moniker == 'merton' %]
+        [% IF cobrand.waste_missed_collection_is_communal(report) %]
+          <p style="[% p_style %]">Please note this is a communal bin, and your report has been submitted on behalf of all associated properties.</p>
+        [% END %]
+        <p style="[% p_style %]">We will arrange another collection as soon as possible over the next 2 working days.</p>
+        <p style="[% p_style %]">Did you know...?<br>Our crews carry out over 150,000 collections every week from houses and flats. In 2024/25, 99% of missed collections were successfully collected within 2 days after being reported.</p>
+      [% ELSE %]
+        <p style="[% p_style %]">We will arrange another collection as soon as possible over the next 2 working days.</p>
+      [% END %]
+    [% ELSIF report.category == 'Request new container' %]
+      [% IF cobrand.moniker == 'brent' AND report.get_extra_field_value('request_referral') %]
+        <p style="[% p_style %]">Our officers aim to contact you regarding your
+        request within ten working days. If you do not receive an email from us,
+        please check your spam or junk folder, as our emails may occasionally be
+        filtered there.</p>
+      [% ELSE %]
+        <p style="[% p_style %]">We aim to deliver this container to you within
+        [% cobrand.wasteworks_config.request_timeframe || '20 working days' %].
+        If you have requested a replacement bin please leave your
+        broken one available for collection at the front of your property.</p>
+      [% END %]
+    [% END %]
+
+[% END %]
+
+  <p style="[% p_style %]">
+    [% INCLUDE 'waste/signature.html' %]
+  </p>
+
+  [% end_padded_box | safe %]
+</th>
+[% WRAPPER '_email_sidebar.html' object = report %]
+    <h2 style="[% h2_style %]">[% report.title | html %]</h2>
+    [% report.detail | html_para_email(secondary_p_style) %]
+[% END %]
+
+[% INCLUDE '_email_bottom.html' %]

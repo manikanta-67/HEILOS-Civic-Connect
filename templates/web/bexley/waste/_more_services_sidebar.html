@@ -1,0 +1,71 @@
+<h3>More services</h3>
+<ul>
+  [% IF show_garden_subscribe AND property.garden_signup_eligible %]
+    <li><a href="[% c.uri_for_action('waste/garden/subscribe', [ property.id ]) %]">Subscribe to [% c.cobrand.garden_service_name %]</a></li>
+  [% END %]
+  <li><a [% external_new_tab | safe %] href="[% waste_features.contact_us_link %]">Report an issue with your collection service</a></li>
+
+  [% IF property.is_communal OR NOT service_data.size %]
+    <li><a href="[% c.uri_for_action('waste/enquiry', [ property.id ]) %]?category=Replacement+bin+enquiry">Order replacement bins, boxes or sacks</a></li>
+  [% ELSE %]
+    [% IF property.containers_for_delivery.size %]
+      <li><a [% external_new_tab | safe %] href="[% c.uri_for_action('waste/request', [ property.id ]) %]?request_type=delivery">Order replacement bins, boxes or sacks</a></li>
+    [% END %]
+    [% IF property.containers_for_removal.size %]
+      <li><a [% external_new_tab | safe %] href="[% c.uri_for_action('waste/request', [ property.id ]) %]?request_type=removal">Order removal of old bins</a></li>
+    [% END %]
+    [% IF property.has_boxes %]
+      <li><a [% external_new_tab | safe %] href="[% c.uri_for_action('waste/request', [ property.id ]) %]?request_type=delivery&amp;container-Deliver-Box-lids-55L=1">Order lids for recycling boxes</a></li>
+    [% END %]
+  [% END %]
+
+  [% IF property.has_garden_subscription %]
+    <li><a [% external_new_tab | safe %] href="https://www.bexley.gov.uk/services/rubbish-and-recycling/garden-waste-collection-service/sign-garden-waste-collection">Manage garden waste bins</a></li>
+  [% END %]
+
+  <li><a [% external_new_tab | safe %] href="https://www.bexley.gov.uk/services/rubbish-and-recycling/recycling/which-bin-should-i-use">Which bin should I use?</a></li>
+  [% IF property.show_bulky_waste %]
+    <li><a href="[% c.uri_for_action('waste/bulky/index', [ property.id ]) %]">Arrange a bulky waste collection</a></li>
+  [% END %]
+  <li><a [% external_new_tab | safe %] href="[% c.uri_for_action('waste/enquiry', [ property.id ]) %]?category=Request+assisted+collection">Get help with putting your bins out</a></li>
+
+  <li>
+    Clinical waste
+    <ul>
+      <li><a [% external_new_tab | safe %] href="https://www.bexley.gov.uk/services/rubbish-and-recycling/clinical-waste-collections/get-clinical-waste-collected">Request or cancel weekly clinical waste collections</a></li>
+      [% IF cobrand.feature('waste_features').clinical_enabled %]
+        <li><a href="[% c.uri_for_action('waste/clinical_report', [ property.id ]) %]">Report an issue with my clinical waste collection</a></li>
+      [% END %]
+      [% IF property.show_sharps %]
+        <li><a href="[% c.uri_for_action('waste/bulky/index_sharps', [ property.id ]) %]">Request a sharps box delivery or collection</a></li>
+      [% END %]
+    </ul>
+  </li>
+</ul>
+
+[% IF c.user.from_body OR c.user.is_superuser %]
+    <h3>Assisted collection</h3>
+    <ul>
+      [% IF property.has_assisted %]
+        <li>This property is set up for assisted collections.</li>
+        <li><a href="[% c.uri_for_action('waste/enquiry', [ property.id ]) %]?category=Assisted+collection+remove">Remove assisted collection</a></li>
+      [% ELSE  %]
+        <li>This property is not set up for assisted collections.</li>
+      [% END %]
+    </ul>
+
+    <h3>Clinical waste collection</h3>
+    <ul>
+      [% IF property.clinical_service %]
+        <li>This property is set up for clinical waste collections.</li>
+      [% ELSE  %]
+        <li>This property is not set up for clinical waste collections.</li>
+      [% END %]
+    </ul>
+[% ELSIF property.has_assisted AND user_requested_assisted %]
+    <h3>Assisted collection</h3>
+    <ul>
+        <li>This property is set up for assisted collections.</li>
+        <li><a href="[% c.uri_for_action('waste/enquiry', [ property.id ]) %]?category=Assisted+collection+remove">Remove assisted collection</a></li>
+    </ul>
+[% END %]

@@ -1,0 +1,60 @@
+[% PROCESS 'waste/_services_header.html' %]
+[% PROCESS 'waste/_service_missed.html' %]
+
+  <a href="[% c.uri_for_action('waste/enquiry', [ property.id ]) %]?template=problem&amp;service_id=[% unit.service_id %]" class="waste-service-link waste-service-descriptor">Report a problem with a [% unit.service_name FILTER lower %] collection</a>
+
+[% IF unit.requests_open.size %]
+  <span class="waste-service-descriptor">
+    A new [% unit.service_name FILTER lower %] container request has been made
+    [% FOR req IN unit.requests_open.values %]
+        [% IF req.report %] – <a href="[% req.report.url %]" class="waste-service-link">check status</a>[% END %]
+    [% END %]
+  </span>
+[% ELSIF unit.request_allowed %]
+  [% any_request_allowed = 1 %]
+  [% PROCESS 'waste/_services_request.html' %]
+[% ELSIF unit.garden_waste AND NOT waste_features.garden_modify_disabled AND NOT (unit.garden_due OR unit.garden_overdue) %]
+  [% PROCESS 'waste/_services_garden_modify.html' %]
+[% END %]
+
+[% IF unit.garden_waste %]
+
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Subscription</dt>
+        <dd class="govuk-summary-list__value">
+          [%~ PROCESS 'waste/_services_garden_subscription.html' ~%]
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Renewal</dt>   
+        <dd class="govuk-summary-list__value
+        [%~ ' renewal-status' IF current_payment_method != 'direct_debit' AND ( unit.garden_due OR unit.garden_overdue ) AND NOT waste_features.garden_renew_disabled ~%]
+        ">[% date.format(unit.end_date _ ' 00:00:00', '%d %B %Y') %]
+            [%~ ' Cancellation in progress' IF pending_cancellation %]
+            [%~ ', soon due for renewal.' IF unit.garden_due AND !unit.garden_overdue AND NOT waste_features.garden_renew_disabled %]
+            [%~ ', subscription overdue.' IF unit.garden_overdue AND NOT waste_features.garden_renew_disabled ~%]
+        </dd>
+      </div>
+    </dl>
+  [% WRAPPER 'waste/_garden_status_messages.html' %]
+   [% IF (unit.garden_due OR unit.garden_overdue) AND NOT waste_features.garden_renew_disabled %]
+    <form method="post" action="[% c.uri_for_action('waste/garden/renew', [ property.id ]) %]">
+    <input type="hidden" name="token" value="[% csrf_token %]">
+    <input type="submit" value="Renew your [% unit.service_name FILTER lower %] subscription" class="waste-service-descriptor waste-service-link">
+  </form>
+   [% END %]
+  [% END %]
+  [% IF NOT pending_cancellation && NOT unit.garden_overdue %]
+  [% IF NOT unit.garden_due AND NOT waste_features.garden_modify_disabled %]
+  <form method="post" action="[% c.uri_for_action('waste/garden/modify', [ property.id ]) %]">
+    <input type="hidden" name="token" value="[% csrf_token %]">
+    <input type="submit" value="Change your [% unit.service_name FILTER lower %] subscription" class="waste-service-descriptor waste-service-link">
+  </form>
+  [% END %]
+  <form method="post" action="[% c.uri_for_action('waste/garden/cancel', [ property.id ]) %]">
+    <input type="hidden" name="token" value="[% csrf_token %]">
+    <input type="submit" value="Cancel your [% unit.service_name FILTER lower %] subscription" class="waste-service-descriptor waste-service-link">
+  </form>
+  [% END %]
+[% END %]

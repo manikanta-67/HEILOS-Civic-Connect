@@ -1,0 +1,82 @@
+[%
+PROCESS waste/garden/_data.html;
+INCLUDE waste/header.html;
+%]
+
+<div class="govuk-panel govuk-panel--confirmation">
+    <h1 class="govuk-panel__title">
+        Thank you for contacting Sutton Council
+    </h1>
+    <div class="govuk-panel__body">
+        <p>
+          [% INCLUDE 'waste/_report_ids.html' %]
+        </p>
+        [% IF reference %]
+        <p>
+            Your card payment was successful
+        </p>
+        <p>
+            Payment reference [% reference %]
+        </p>
+        [% END %]
+    </div>
+</div>
+
+<p>
+[% message %]
+[% IF report.user.email && report.get_extra_metadata('contributed_as') != 'anonymous_user' %]
+We have sent a confirmation email to [% report.user.email %].
+[% END %]
+</p>
+
+<h2>What happens next?</h2>
+
+<!--
+<p>
+You have signed up for the garden waste collection at [% ADDRESS %].
+</p>
+-->
+
+[% SET container = report.get_extra_field_value('Paid_Container_Type') %]
+[% SET new_bins = report.get_extra_field_value('new_containers') %]
+[% IF container == 1910 %]
+    [% SET container_str = 'sacks' %]
+[% ELSE %]
+    [% SET container_str = nget('bin', 'bins', new_bins) %]
+[% END %]
+
+<p>
+[% IF type != 'amend' %]
+  [% IF new_bins > 0 %]
+    We will aim to deliver your garden waste [% container_str %] within 10 working days.
+    Your subscription will start on the next garden waste collection date for your
+    address after the delivery of your garden waste [% container_str %]. We will email you again
+    when our waste team have delivered your [% container_str %].
+    [% ELSE %]
+    For new customers, your subscription starts from your first collection.
+    If you are a returning customer, your service will continue from your last subscription end date.
+    [% END %]
+[% ELSIF new_bins > 0 %]
+    We will aim to deliver your garden waste [% container_str %] within 10 working days.
+[% ELSE %]
+    Changes to your subscription will show up on your bin calendar shortly.
+[% END %]
+</p>
+
+<p>
+You can <a target="_blank" href="[% cobrand.feature('waste_features').garden_check_bin_day_link %]">check your collection day online</a>.
+Your garden waste needs to be at the boundary of your property by [% cobrand.garden_collection_time %] on the day of collection.
+</p>
+
+<p>
+<a target="_blank" href="[% cobrand.feature('waste_features').garden_what_can_be_collected_link %]">
+Find out what you can put in your garden waste [% container_str %] on our website</a>.
+</p>
+
+<p>
+If you have any problems with your subscription, contact Sutton’s Customer Services team on 020 8770 5000.
+</p>
+
+<!-- <p><a class="govuk-button" href="/waste/[% property_id %]">Show upcoming bin days</a></p> -->
+
+[% INCLUDE footer.html %]

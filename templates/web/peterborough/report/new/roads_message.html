@@ -1,0 +1,21 @@
+    <div id="js-not-an-asset" class="hidden js-responsibility-message">
+        <p>Please select <span class="js-roads-asset" data-original="an item">an item</span> from the map on which to make a report.</p>
+    </div>
+</div>
+<div id="js-environment-message" class="hidden box-warning">
+    [% INCLUDE 'report/new/flytipping_text.html' %]
+</div>
+<div id="js-abandoned-vehicles-message" class="hidden box-warning">
+    [% abandoned_vehicles_text = INCLUDE 'report/new/abandoned_vehicles_text.html' %][% abandoned_vehicles_text | add_links | html_para %]
+</div>
+<div id="js-graffiti-message" class="hidden box-warning">
+    [% graffiti_text = INCLUDE 'report/new/graffiti_text.html' %][% graffiti_text | add_links | html_para %]
+</div>
+<div id="js-street-cleansing-message" class="hidden box-warning">
+    [% street_cleansing_text = INCLUDE 'report/new/street_cleansing_text.html' %][% street_cleansing_text | add_links | html_para %]
+</div>
+<div id="js-grounds-maintenance-message" class="hidden box-warning">
+    [% grounds_maintenance_text = INCLUDE 'report/new/grounds_maintenance_text.html' %][% grounds_maintenance_text | add_links | html_para %]
+</div>
+<div id="js-debris-removal-message" class="hidden box-warning">
+    [% debris_removal_text = INCLUDE 'report/new/debris_removal_text.html' %][% debris_removal_text | add_links | html_para %]

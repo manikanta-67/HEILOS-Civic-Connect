@@ -1,0 +1,27 @@
+[% PROCESS 'waste/header.html' %]
+
+  [% PROCESS 'govuk/fields.html' %]
+  [% PROCESS errors %]
+  [% PROCESS title %]
+
+  <form class="waste" method="post">
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        <p>
+          We need to know your address to help us provide you with accurate
+          information about your household’s waste collections.
+          You can also report problems such as missed collections or broken bins at your address.
+        </p>
+      </div>
+    </div>
+    [% PROCESS form %]
+</form>
+
+ [% IF is_staff AND waste_features.bulky_retry_bookings %]
+    <form method="post" style="display:flex;gap:0.25em;align-items:center">
+        Unpaid booking reference: <input type="text" name="continue_id" value="[% continue_id %]" style="max-width:10em;">
+        <input type="submit" value="Retry bulky payment" class="btn btn--primary">
+    </form>
+ [% END %]
+
+[% INCLUDE footer.html %]

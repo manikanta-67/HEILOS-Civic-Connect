@@ -1,0 +1,94 @@
+[% IF c.cobrand.moniker == 'bexley' ~%]
+    [% service_name = "bulky waste" ~%]
+[% ELSE ~%]
+    [% service_name = "bulky goods" ~%]
+[% END ~%]
+
+<h2>Before you book</h2>
+
+[% IF c.cobrand.moniker == 'kingston' %]
+<p>Please make sure you have read
+<a href="https://www.kingston.gov.uk/bins-and-recycling/collections/book-bulky-waste-collection" target="_blank">our guidance on what we collect</a>.
+</p>
+[% ELSIF c.cobrand.moniker == 'sutton' %]
+<p>Please make sure you have read
+<a href="https://www.sutton.gov.uk/w/bulky-waste-collections-book-a-bulky-item-collection" target="_blank">our guidance on what we collect</a>.
+</p>
+[% END %]
+
+<ul>
+  [%~
+      USE pounds = format('%.2f');
+      SET cfg = c.cobrand.wasteworks_config;
+  ~%]
+
+  [% IF c.cobrand.moniker == 'bexley' %]
+
+    <li>Requesting a [% service_name %] collection usually takes around <strong>10 minutes</strong>.</li>
+    <li>Prices start from
+        £[% pounds(c.cobrand.bulky_minimum_cost / 100) %] for weekday bookings
+        [%~ IF cfg.per_item_min_collection_price_saturday %]
+            and £[% pounds(cfg.per_item_min_collection_price_saturday / 100) %] for Saturday bookings
+        [%~ END %].
+        The total cost depends on the number and size of items to be collected.
+        If you receive a pension, you can have more items collected at each price point.
+    </li>
+    <li>Please make sure you have read the <strong><a href="[% c.cobrand.call_hook('bulky_tandc_link') %]" target="_blank">[% service_name %] collection</a></strong> page on our website.</li>
+    <li>Before confirming your booking, you need to check all the information provided is correct.</li>
+    <li>
+      You need to provide the following information:
+      <ul>
+        <li>the full list of items you need to have collected</li>
+        <li>the collection location</li>
+        <li>your name, address and contact information</li>
+      </ul>
+    </li>
+
+  [% ELSE %]
+
+  [% IF c.cobrand.moniker != 'kingston' AND c.cobrand.moniker != 'sutton' %]
+    <li>Requesting a [% service_name %] collection usually takes around <strong>10 minutes</strong></li>
+  [% END %]
+
+  [% IF c.cobrand.moniker != 'bromley' %]
+    <li>You can request up to <strong>[% c.stash.booking_maximum | numwords %] items per collection</strong></li>
+  [% END %]
+
+  [% IF cfg.band1_price %]
+  <li>The price depends on how many items you would like collected:
+    [% PROCESS waste/bulky/_band1_pricing.html %]
+  </li>
+  [% END %]
+
+  [% IF c.cobrand.moniker != 'bromley' AND c.cobrand.moniker != 'kingston' AND c.cobrand.moniker != 'sutton' %]
+    <li>Please make sure you have read the <strong><a href="[% c.cobrand.call_hook('bulky_tandc_link') %]" target="_blank">[% service_name %] collection</a></strong> page on the council’s website</li>
+  [% END %]
+
+  [% IF c.cobrand.moniker != 'kingston' AND c.cobrand.moniker != 'sutton' %]
+    <li>In order to help us with your collection, you may wish to add pictures of the items to be collected
+      [% IF c.cobrand.moniker != 'bromley' %]
+        and the location
+      [% END %]
+    </li>
+  [% END %]
+
+    <li>Before confirming your booking, please check all the information provided is correct</li>
+
+    [% IF cobrand.moniker == 'kingston' || cobrand.moniker == 'sutton' %]
+    <li>Bookings are final and non refundable</li>
+    [% END %]
+
+  [% END %] [% # End of not-Bexley %]
+</ul>
+
+[% IF c.cobrand.moniker == 'bexley' %]
+  <h3>Don't use this service to:</h3>
+  <ul>
+    <li>arrange a collection from a business or commercial address</li>
+    <li>request a collection from inside your property</li>
+    <li>request a garage or house clearance</li>
+    <li>request a collection of hazardous or clinical waste</li>
+  </ul>
+[% END %]
+
+[% INCLUDE 'waste/_intro_clear.html' %]

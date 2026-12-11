@@ -1,0 +1,247 @@
+/* Base stylesheet for FixMyStreet look
+ *
+ * In a mobile first way, this contains the look of the site, and a basic
+ * layout for browsers that can't handle media queries. Baseline grid of 1.5em.
+ */
+
+@import "../sass/h5bp";
+@import "./_colours";
+@import "../sass/mixins";
+
+@import "../sass/base";
+
+#site-header {
+    padding: 0.5em 0;
+}
+
+#site-logo {
+    height: 35px;
+    background-image: url("/cobrands/fixamingata/images/site-logo.svg");
+    background-size: auto 2rem;
+}
+
+#report-cta {
+    font-size: 0.8em;
+    border-color: #999;
+    color: #000;
+    padding-bottom: 0.2em;
+    padding-top: 0.5em;
+
+    &:hover, &:focus {
+      background-color: #bbb;
+    }
+}
+
+.description_tips {
+  h4 {
+    margin: 1em 0 0.5em;
+  }
+}
+
+#pc-hint {
+    color: #444;
+}
+
+/* This together with resp-iframe below gives us a responsive
+   iframe for the video on the councils page that keeps the
+   correct width/height ratio when the page is resized.
+*/
+.resp-iframe-container {
+    position: relative;
+    overflow: hidden;
+    padding-top: 56.25%;
+}
+
+.resp-iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+#site-header {
+    background: unset;
+}
+
+$mysoc-footer-background-color: #fff;
+$mysoc-footer-text-color: rgb(34, 34, 34);
+$mysoc-footer-site-name-text-color: rgb(34, 34, 34);
+
+$mysoc-footer-link-text-color: rgb(34, 34, 34);
+$mysoc-footer-link-hover-text-color: rgb(34, 34, 34);
+
+$mysoc-footer-border-top: 0.25em solid #087FA0; // $primary;
+
+$mysoc-footer-divider-color: rgb(34, 34, 34);
+
+$mysoc-footer-donate-background-color: rgb(34, 34, 34);
+$mysoc-footer-donate-text-color: #fff;
+$mysoc-footer-donate-button-background-color: red;
+$mysoc-footer-donate-button-text-color: rgb(34, 34, 34);
+
+$mysoc-footer-legal-text-color: rgb(68, 68, 68);
+
+$mysoc-footer-image-path: '/cobrands/fixamingata/images/mysoc-footer/';
+$mysoc-footer-breakpoint-sm: 48em;
+
+$grid-max-width: 60em;
+$grid-gutter: 2em;
+$grid-breakpoint-sm: $mysoc-footer-breakpoint-sm;
+
+@import "mysoc_footer";
+
+.mysoc-footer {
+
+  @media print {
+    display: none;
+  }
+
+  li {
+    list-style: none;
+  }
+
+  .container {
+    margin: 0 auto;
+  }
+
+  .container {
+    margin-right: auto;
+    margin-left: auto;
+    padding-left: $grid-gutter / 2;
+    padding-right: $grid-gutter / 2;
+    max-width: $grid-max-width;
+  }
+
+  .row {
+    @include clearfix;
+    margin-left: $grid-gutter / -2;
+    margin-right: $grid-gutter / -2;
+  }
+
+  %col {
+    padding-left: $grid-gutter / 2;
+    padding-right: $grid-gutter / 2;
+  }
+
+  @for $i from 1 through 12 {
+    .col-sm-#{$i} {
+      @extend %col;
+    }
+  }
+
+  @media(min-width: $grid-breakpoint-sm) {
+    %col-float {
+      float: left;
+    }
+
+    @for $i from 1 through 12 {
+      .col-sm-#{$i} {
+        @extend %col-float;
+        width: 100% / 12 * $i;
+      }
+    }
+  }
+}
+
+.mysoc-footer__org__logo--fms-platform {
+  width: 205px;
+  background-repeat: no-repeat;
+  background-size: 205px 32px;
+  background-image: url("#{$mysoc-footer-image-path}logo-fms-platform.svg");
+}
+
+.fms-app-badges {
+  margin: 1em 0;
+}
+.fms-app-badge {
+  display: inline-block;
+  text-decoration: none;
+  width: 135px;
+  height: 0;
+  padding-top: 40px;
+  background-size: 135px 40px;
+  overflow: hidden;
+  margin-right: 0.5em;
+}
+.fms-app-badge--ios {
+  background-image: url("/cobrands/fixmystreet/images/itunes_store_logo.svg");
+}
+.fms-app-badge--android {
+  background-image: url("/cobrands/fixmystreet/images/google_play_logo.svg");
+}
+
+.fms-pro-promo {
+    margin: 0 -1em;
+
+    h2 {
+        margin-top: 0;
+    }
+
+    .lead {
+        font-weight: bold;
+    }
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.fms-pro-promo__pro,
+.fms-pro-promo__stats {
+    padding: 1.5em 1em;
+}
+
+.fms-pro-promo__pro {
+    background: $primary;
+}
+
+.fms-pro-promo__stats {
+    border-bottom: 0.25em solid $primary;
+}
+
+#for-municipalities {
+    display: none;
+}
+
+.frontpage #for-municipalities {
+    display: block;
+}
+
+.mobile #front-recently {
+    padding-right: 1em;
+}
+
+.mobile .fms-pro-promo__stats {
+    padding: 0;
+}
+
+.btn {
+    @include button-variant($focus-bg-bottom: #e6f2f8, $focus-bg-top: #e6f2f8);
+}
+
+.btn--primary {
+    @include button-variant($bg-top: #0078bb, $bg-bottom: #006ba7, $border: #006ba7, $text: #fff, $hover-bg-bottom: #0078bb, $hover-bg-top: #006ba7, $hover-border: #006ba7, $hover-text: #fff, $focus-bg-bottom: #0078bb, $focus-bg-top: #006ba7, $focus-border: #006ba7, $focus-text: #fff);
+}
+
+.postcode-form-box label {
+    margin-bottom: 8px;
+    padding-top: 0.5em;
+}
+
+.mobile .postcode-form-box label {
+    padding-top: 0;
+}
+
+#geolocate_link {
+    margin-top: 2em !important;
+}
+
+.mobile #geolocate_link {
+    margin-top: 15px !important;
+}
+
+#pc-hint {
+    display: none;
+}

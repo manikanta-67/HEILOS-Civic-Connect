@@ -1,0 +1,69 @@
+[%- FOR meta IN metas %]
+  [%- meta_name = meta.code -%]
+  [%- x_meta_name = 'x' _ meta.code # For report_meta and field_errors lookup, as TT hides codes starting "_" -%]
+
+  [% IF c.cobrand.category_extra_hidden(meta) AND NOT show_hidden %]
+
+      <input type="hidden" value="[% report_meta.$x_meta_name.value | html %]" name="[% cat_prefix %][% meta_name %]" id="[% cat_prefix %]form_[% meta_name %]">
+
+  [% ELSIF meta.variable != 'false' || NOT hide_notices %]
+
+      [% IF  meta.datatype == 'multivaluelist' %]
+        <fieldset class="group-error-propagate-end">
+            <legend class="group-error-place-after">[% (meta.description OR meta.code) | safe %]</legend>
+      [% ELSIF meta.item('values').size AND meta.item('values').size == 2 %]
+        <fieldset class="govuk-radios govuk-radios--small">
+          <legend>[% (meta.description OR meta.code) | safe %]</legend>
+      [% ELSIF meta.variable == 'false' %]
+        [% (meta.description OR meta.code) | safe %]
+      [% ELSE %]
+        <label for="[% cat_prefix %]form_[% meta_name %]">[% (meta.description OR meta.code) | safe %]</label>
+      [% END %]
+
+      [% IF field_errors.$x_meta_name %]
+      <p class='form-error'>[% field_errors.$x_meta_name %]</p>
+      [% END -%]
+      [% IF meta.variable != 'false' %]
+        [% IF meta.datatype == 'datetime' %]
+        <input class="form-control" type="datetime-local" value="[% report_meta.$x_meta_name.value %]" name="[% cat_prefix %][% meta_name %]" id="[% cat_prefix %]form_[% meta_name %]"[% meta.required == 'true' ? ' required' : '' %]>
+        [% ELSIF meta.datatype == 'multivaluelist' %]
+          [% FOR option IN meta.values %]
+            <div class="label-containing-checkbox">
+              <label class="inline-text" for="[% cat_prefix %][% meta_name %][% option.key %]">[% option.name %]
+                <input class="at-least-one-group group-error-propagate" type="checkbox" id="[% cat_prefix %][% meta_name %][% option.key %]" name="[% cat_prefix %][% meta_name %]" value="[% option.key %]"
+                [% IF report_meta.$x_meta_name.value.grep(option.key).size %] checked [% END %]>
+              </label>
+            </div>
+          [% END %]
+          </fieldset>
+        [% ELSIF meta.item('values').size %]
+          [%# singlevaluelist %]
+          [% IF meta.item('values').size == 2 %]
+            [% FOR option IN meta.values %]
+              <div class="govuk-radios__item">
+                <input class="govuk-radios__input" type="radio" name="[% cat_prefix %][% meta_name %]"
+                    [% meta.required == 'true' ? 'required' : '' %]
+                    [% option.key == report_meta.$x_meta_name.value ? 'checked' : '' %]
+                    id="[% cat_prefix %]form_[% meta_name %]_[% option.key %]"
+                    value="[% option.key %]">
+                <label class="govuk-label govuk-radios__label" for="[% cat_prefix %]form_[% meta_name %]_[% option.key %]">[% option.name %]</label>
+              </div>
+            [% END %]
+            </fieldset>
+          [% ELSE %]
+            <select class="form-control" name="[% cat_prefix %][% meta_name %]" id="[% cat_prefix %]form_[% meta_name %]"[% meta.required == 'true' ? ' required' : '' %]>
+              <option value="">[% loc('-- Pick an option --') %]</option>
+              [% FOR option IN meta.values %]
+                <option value="[% option.key %]"[% IF option.key == report_meta.$x_meta_name.value %] selected[% END %]>[% option.name %]</option>
+              [% END %]
+            </select>
+          [% END %]
+        [% ELSIF meta.datatype == 'text' %]
+          <textarea class="form-control" name="[% cat_prefix %][% meta_name %]" id="[% cat_prefix %]form_[% meta_name %]"[% meta.required == 'true' ? ' required' : '' %]>[% report_meta.$x_meta_name.value %]</textarea>
+        [% ELSE %]
+          <input class="form-control" type="[% meta.fieldtype OR 'text' %]" value="[% report_meta.$x_meta_name.value | html %]" name="[% cat_prefix %][% meta_name %]" id="[% cat_prefix %]form_[% meta_name %]"[% meta.required == 'true' ? ' required' : '' %]>
+        [% END %]
+      [% END %]
+
+    [% END %]
+[%- END %]
